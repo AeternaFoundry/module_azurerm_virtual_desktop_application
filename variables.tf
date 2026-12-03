@@ -51,6 +51,14 @@ EOT
     ])
     error_message = "must be between 1 and 512 characters"
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_desktop_applications : (
+        contains(["Allow", "DoNotAllow", "Require"], v.command_line_argument_policy)
+      )
+    ])
+    error_message = "must be one of: Allow, DoNotAllow, Require"
+  }
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
