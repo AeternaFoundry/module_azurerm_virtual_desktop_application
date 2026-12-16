@@ -49,6 +49,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.virtual_desktop_applications : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.application_group_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_desktop_applications : (
         v.friendly_name == null || (length(v.friendly_name) >= 1 && length(v.friendly_name) <= 64)
       )
     ])
@@ -68,8 +76,7 @@ EOT
         contains(["Allow", "DoNotAllow", "Require"], v.command_line_argument_policy)
       )
     ])
-    error_message = "must be one of: Allow, DoNotAllow, Require"
+    error_message = "must be one of: \"Allow\", \"DoNotAllow\", \"Require\""
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
